@@ -7,3 +7,4 @@ venv/
 .vscode/settings.json
 .idea/
 data/summary.csv
+week01/demo_out.txt
