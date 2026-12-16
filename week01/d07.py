@@ -8,6 +8,7 @@
 #       按绿色三角跑会报 FileNotFoundError：路径没错，是工作目录错了
 #
 # 做完每一题对照"核对点"自己看一眼，5 题全对再往下走。
+from pydoc import stripid
 
 # data/students.csv 长这样（共 13 行，第 1 行是表头，刘洋那行英语是空的）：
 #   学号,姓名,班级,语文,数学,英语
@@ -27,7 +28,9 @@
 #       想紧凑就 print(line.strip()) 或 print(line, end="")
 # 先别管 encoding 选哪个，用 utf-8 跑出来看到 13 行就行
 
-# TODO 练习 1
+with open("data/students.csv", "r", encoding = "utf-8") as f:
+    for line in f:
+        print(line.strip())
 
 
 # ---- 练习 2 · 文件编码 / BOM（文件编码那集）--------------------------
@@ -41,7 +44,15 @@
 #       但如果你把表头当字典的键去取值，就会因为键是 "\ufeff学号" 而取不到
 #       明天写 analyze.py 读表头时，这就是第一个坑
 
-# TODO 练习 2
+with open("data/students.csv", "r", encoding="utf-8") as f:
+    first = f.readline()
+print(first[:12])
+print(repr(first[0]))
+
+with open("data/students.csv", "r", encoding="utf-8-sig") as f:
+    first = f.readline()
+print(first[:12])
+print(repr(first[0]))
 
 
 # ---- 练习 3 · 写入文件（写入那集）-----------------------------------
@@ -53,8 +64,12 @@
 # 提示：f.write("hello\n") —— \n 要自己写，write 不会自动换行
 #       "w" 模式会清空原文件；"a" 是追加（文件操作模式那集）
 
-# TODO 练习 3
-
+with open("week01/demo_out.txt", "w", encoding = "utf-8") as f:
+    f.write("hello\n")
+    f.write("文件写入成功\n")
+with open("week01/demo_out.txt", "r", encoding = "utf-8") as f:
+    for line in f:
+        print(line.strip())
 
 # ---- 练习 4 · 拆分一行（为明天 prepare）-----------------------------
 # 要求：读 data/students.csv 的**第 2 行**（第一条数据），
@@ -65,7 +80,12 @@
 #       数一数用 len(...)，取姓名用 [1]（列表下标从 0 数）
 #       注意这里读的是"第 2 行"，不是第一条 for 循环拿到的行
 
-# TODO 练习 4
+with open("data/students.csv", "r", encoding = "utf-8-sig") as f:
+    lines = f.readlines()
+    line = lines[1]
+    parts = line.strip().split(",")
+    print(f"拆分结果是几段：{len(parts)}")
+    print(f"姓名：{parts[1]}")
 
 
 # ---- 练习 5 · 数行数 + 找出脏数据（明天 load_rows 的预告）------------
@@ -78,7 +98,18 @@
 #       判断它是不是空字符串：if parts[5] == "":
 #       注意：刘洋那行写成 ...,81,90, → 最后一个逗号后面是空的
 
-# TODO 练习 5
+with open("data/students.csv", "r", encoding = "utf-8-sig") as f:
+    num = 0
+    h = 0
+    lines = f.readlines()
+    for line in lines[1:]:
+        h += 1
+        parts = line.strip().split(",")
+        if(parts[5] ==  ""):
+            num += 1
+    print(f"英语为空的行：{num}")
+    print(f"数据行数：{h}")
+
 
 
 # ======================================================================
