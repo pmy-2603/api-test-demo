@@ -64,3 +64,16 @@ stats              外层字典：键 = 班级，值 = 小字典
        ├─ "数学": 244
        └─ "英语": 250
 均分没有存进字典，是打印/写文件时现算：d["语文"] / d["人数"]，再用 :.2f 保留两位
+
+try / except ValueError 的固定格式如下：
+try:
+    # 1. 可能出错的代码（只放这一小段）
+    num = int(input("请输入一个整数："))
+except ValueError:
+    # 2. 出错时执行的补救代码
+    print("你输入的不是整数")
+try: 和 except ValueError: 各自占一行，且行尾都要有冒号，两者都必须缩进 4 个空格
+except 后面必须写明要捕获的异常类型。ValueError 专门处理“值的格式不正确”这一类错误，比如 int("abc")；NameError、ZeroDivisionError、FileNotFoundError 等异常它不会接住。
+只有放进 try: 的代码才会受到保护。不要为了省事，把整个程序都放进 try 里。
+在 try 里定义、且在出错后仍要使用的变量，必须提前赋一个默认值。否则报错跳到 except 时，这个变量根本不存在（你在 d06 里已经遇到过 num 在 except 中不可用的情况）。
+不要写不指定异常类型的 except:。它会吞掉所有错误，包括你自己代码写错时产生的 NameError，导致问题更难排查。
