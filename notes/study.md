@@ -211,7 +211,19 @@ data = json.loads(r.text)       # 括号有东西：因为得把字符串递进�
 
 - `data` 现在是字典，`data["login"]` 表示取出字典中键 `"login"` 对应的值，也就是 `"pmy-2603"`。
 - `assert r.status_code == 200` 可理解为：“我断言状态码是 200，如果不是就报错。”
+- `assert` 和 `if` 的区别：`if` 不成立是正常分支，`assert` 不成立会抛 `AssertionError` 并停止。
+- d01 踩的三个坑：URL 忘了加引号、`r404` 存成了网址字符串、`print` 格式漏了文字。
 
+### 四、params / headers / json=（d02）
 
-assert 和 if 的区别：if 不成立是正常分支，assert 不成立会抛 AssertionError 并停止；
-d01 踩的三个坑：URL 忘了加引号、r404 存成了网址字符串、print 格式漏了文字。
+| 参数 | 作用 | 发送时去了哪 | httpbin 回显在哪 |
+|---|---|---|---|
+| `params={...}` | 把参数拼到 URL 查询串上，如 `?name=pmy&page=2` | URL 后面 | `data["args"]`，值都变成字符串 |
+| `headers={...}` | 加请求头，如 `{"X-Test": "pmy"}` | 请求头 | `data["headers"]["X-Test"]` |
+| `json={...}` | 字典转成 JSON 字符串放进请求体，并自动加 `Content-Type: application/json` | 请求体 | `pdata["json"]`，数字仍是数字 |
+
+- `json=` 和 `data=` 不一样：`data={...}` 发出去的是表单（`name=pmy&score=88`），httpbin 回显在 `form` 里，`json` 是 `None`。
+- 字典套字典：`data["args"]["name"]` 是先拿到 `args` 那层小字典，再取里面的 `name`。
+- `data` / `pdata` 是**自己起的变量名**，不是 httpbin 的字段；httpbin 回显里也有一个 `data` 键，存的是原始请求体字符串。
+- 为什么要分层：把提交的内容放在 `json` / `form` 里，避免和 httpbin 自己的 `url`、`headers` 这些回显字段重名、互相覆盖。
+- 用例里要同时断言状态码和返回内容，比如 `assert pdata["json"]["score"] == 88`；404 用例要断言 `r404.status_code == 404`。
