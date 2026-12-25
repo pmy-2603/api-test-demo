@@ -211,3 +211,7 @@ data = json.loads(r.text)       # 括号有东西：因为得把字符串递进�
 
 - `data` 现在是字典，`data["login"]` 表示取出字典中键 `"login"` 对应的值，也就是 `"pmy-2603"`。
 - `assert r.status_code == 200` 可理解为：“我断言状态码是 200，如果不是就报错。”
+
+
+assert 和 if 的区别：if 不成立是正常分支，assert 不成立会抛 AssertionError 并停止；
+d01 踩的三个坑：URL 忘了加引号、r404 存成了网址字符串、print 格式漏了文字。
