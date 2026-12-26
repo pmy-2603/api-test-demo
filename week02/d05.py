@@ -36,23 +36,38 @@ import requests
 
 
 def test_tc01_get_ok():
-    raise NotImplementedError("TODO")
+    r = requests.get( "https://httpbin.org/get",params={"name": "pmy", "page": 2},headers={"X-Test": "pmy"})
+    assert r.status_code == 200
+    data = r.json()
+    assert data['args']['name'] == "pmy"
+    assert data['args']['page'] == "2"
+    assert data['headers']['X-Test'] == 'pmy'
 
 
 def test_tc02_post_json():
-    raise NotImplementedError("TODO")
-
+    r2 = requests.post("https://httpbin.org/post",json={"name": "pmy", "score": 88})
+    assert r2.status_code == 200
+    data2 = r2.json()
+    assert data2['json']['name'] == "pmy"
+    assert data2['json']['score'] == 88
+    assert data2['headers']['Content-Type'] == "application/json"
 
 def test_tc03_not_found():
-    raise NotImplementedError("TODO")
+    r3 = requests.get("https://httpbin.org/status/404")
+    assert r3.status_code == 404
 
 
 def test_tc04_wrong_password():
-    raise NotImplementedError("TODO")
+    r4 = requests.get("https://httpbin.org/basic-auth/pmy/123456",auth=("pmy", "wrong"))
+    assert r4.status_code == 401
 
 
 def test_tc05_session_cookie():
-    raise NotImplementedError("TODO")
+    s = requests.Session()
+    s.get("https://httpbin.org/cookies/set?name=pmy&value=ok")
+    r5 = s.get("https://httpbin.org/cookies")
+    data3 = r5.json()
+    assert data3['cookies']['name'] == "pmy"
 
 
 # ===== 下面这条 runner 已写好，不要改 =====
