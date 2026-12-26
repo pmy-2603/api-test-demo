@@ -21,3 +21,35 @@
 # 要求：每行输出前用 assert 断言状态码/响应内容；最后一行“普通请求 Cookie：无”仅在 cookies 为空时打印。
 
 import requests
+
+headers = {"Authorization": "Bearer abc123"}
+r = requests.get("https://httpbin.org/bearer")
+assert r.status_code == 401
+print(f"无 Token：{r.status_code}")
+
+r1 = requests.get("https://httpbin.org/bearer",headers = headers)
+assert r1.status_code == 200
+data = r1.json()
+assert data['authenticated'] is True
+assert data["token"] == "abc123"
+print(f"Bearer 正确：{r1.status_code}")
+print(f"Token 值：{data['token']}")
+
+r2= requests.get("https://httpbin.org/bearer",headers ={"Authorization": "Token abc123"})
+assert r2.status_code == 401
+print(f"Bearer 格式错误：{r2.status_code}")
+
+#   Cookie 接口：https://httpbin.org/cookies/set?name=pmy&value=ok 和 https://httpbin.org/cookies
+#     - 用 requests.Session() 访问 set 后再访问 /cookies
+#     - 不用 Session，直接 requests.get 访问 /cookies
+# 要求：每行输出前用 assert 断言状态码/响应内容；最后一行“普通请求 Cookie：无”仅在 cookies 为空时打印。
+s = requests.session()
+s.get("https://httpbin.org/cookies/set?name=pmy&value=ok")
+r3 = s.get("https://httpbin.org/cookies")
+data1 = r3.json()
+assert data1['cookies']['name'] == 'pmy'
+print(f"Session Cookie：{data1['cookies']['name']}")
+
+r4 = requests.get("https://httpbin.org/cookies")
+assert r4.json()['cookies'] == {}
+print("普通请求 Cookie：无")

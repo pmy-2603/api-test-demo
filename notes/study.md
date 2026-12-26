@@ -246,3 +246,19 @@ requests.post(
     headers={"Content-Type": "application/json"},   # 手动说明“这是 JSON”
 )
 ```
+
+### 六、用例设计与 assert（d03）
+
+- 用例要素：编号 / 标题 / 请求 / 预期状态码 / 预期响应内容
+- 等价类两条规则：有效等价类可合并，无效等价类**每条只错一个条件**
+- `requests.get(url, auth=("用户名", "密码"))`；401 响应体是空的，不要调用 `.json()`
+- `assert r.status_code == 200`：`r.status_code` 是真实的（服务器返回的，不能改）；`200` 是你断言的预期；真实的和你写的一样就通过，不一样就报错
+
+`auth=("pmy", "wrong")` 的每一部分：
+
+`pmy` 是提交的用户名，`wrong` 是提交的密码。这里有两份凭证：
+
+```python
+requests.get("https://httpbin.org/basic-auth/pmy/123456", auth=("pmy", "wrong"))
+#               └────────── 服务器存的正确凭证 ──────────┘       └─ 你提交的 ─┘
+```
