@@ -227,3 +227,22 @@ data = json.loads(r.text)       # 括号有东西：因为得把字符串递进�
 - `data` / `pdata` 是**自己起的变量名**，不是 httpbin 的字段；httpbin 回显里也有一个 `data` 键，存的是原始请求体字符串。
 - 为什么要分层：把提交的内容放在 `json` / `form` 里，避免和 httpbin 自己的 `url`、`headers` 这些回显字段重名、互相覆盖。
 - 用例里要同时断言状态码和返回内容，比如 `assert pdata["json"]["score"] == 88`；404 用例要断言 `r404.status_code == 404`。
+
+### 五、用 json= 时 requests 内部做了什么
+
+以 `requests.post("https://httpbin.org/post", json={"name": "pmy", "score": 88})` 为例：
+
+`json=` 这个参数名表示：传入的字典会**先被转成 JSON 字符串**，并**自动加上请求头** `Content-Type: application/json`。上面这一行等价于手写：
+
+```python
+import json
+
+body = json.dumps({"name": "pmy", "score": 88})
+# body 变成字符串：'{"name": "pmy", "score": 88}'
+
+requests.post(
+    "https://httpbin.org/post",
+    data=body,                                      # 请求体：手动传字符串
+    headers={"Content-Type": "application/json"},   # 手动说明“这是 JSON”
+)
+```
