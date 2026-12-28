@@ -262,3 +262,53 @@ requests.post(
 requests.get("https://httpbin.org/basic-auth/pmy/123456", auth=("pmy", "wrong"))
 #               └────────── 服务器存的正确凭证 ──────────┘       └─ 你提交的 ─┘
 ```
+
+### 七、d04 / d05 补充要点
+
+- 类型要分清：`params={"page": 2}` 回显为字符串 `"2"`；`json={"score": 88}` 回显为数字 `88`；空 Cookie 是 `{}`，不是空串 `''`。
+- 响应头 vs 请求头：`r.headers` 是服务器返回的响应头；请求头是你发过去的，只会回显在 `r.json()["headers"]`；token 值在响应体 `data["token"]`。
+- HTTP 无状态、Cookie、Session：服务器不记“上一个请求是谁”，靠客户端每次带上凭证（纸条）；Cookie 是服务器发的纸条，浏览器和 Session 自动存、自动带；`requests.get` 不带纸条；不是以后都用 Session，有登录态依赖时才用；现在 API 多用 Token（放 Authorization 头），Cookie 其实也是一个请求头，本质一样。
+- 函数式用例（d05）：一条用例 = 一个 `test_` 开头的函数，里面只写“请求 + assert”，不写 print、不写 try/except；runner 逐条调用，一条失败不影响后面的用例。
+
+---
+
+## 第 2 周复盘（12/24–12/26）
+
+### 一、这一周做了什么
+
+| 日期 | 内容 | 文件 | 结果 |
+|---|---|---|---|
+| 12/24 | W2D1 接口入门 + requests GET + assert | `week02/d01.py` | ✅ 5 行输出全 PASS |
+| 12/25 | W2D2 params / headers / POST `json=` | `week02/d02.py` | ✅ 7 行输出全 PASS |
+| 12/26 | W2D3 接口用例设计：等价类 + 正常/异常用例 | `week02/d03.py` | ✅ 7 行输出全 PASS |
+| 12/26 | W2D4 Bearer Token + Cookie / Session | `week02/d04.py` | ✅ 6 行输出全 PASS |
+| 12/26 | W2D5 综合 5 条用例：函数式小套件 | `week02/d05.py` | ✅ 6 行输出全 PASS |
+
+### 二、最常犯的 5 类问题
+
+| 类型 | 具体表现 | 记住的方法 |
+|---|---|---|
+| ① 输出格式差一点 | d02 缺前缀、d04 多调试 `print`、`POST 状态码： 200` 多空格、“用 力”打错、漏全角冒号 | 每行都是“固定文字 + 变量”；运行前逐字核对；调试 `print` 用完删 |
+| ② 类型搞错 | `params` 的 `"2"` 写成 `2`；`json` 的 `88` 写成 `"88"`；空 Cookie 写成 `''` | params 的值一律变字符串；json 保留原类型；空字典是 `{}` 不是空串 |
+| ③ 字典层级找错 | `r2.json()['name']` 漏了中间的 `json`；`data['authorization']` 拼错，应为 `authenticated` | 取值前先 `print(r.json())` 看结构；`args` / `headers` / `json` 都在里层 |
+| ④ 请求头 vs 响应头 | `r1.headers['Authorization']` 取 token；以为 `r.json()["headers"]` 是响应头 | `r.headers` 是响应头；请求头回显在 `r.json()["headers"]`；token 值在响应体 `data["token"]` |
+| ⑤ 对象 / 变量用错 | `r404 = "https://..."` 只存了网址没发请求；`assert r.status_code == 404` 断言错对象；TC04 用成 POST | 每个请求存进响应变量，后面对这个变量断言；方法、地址照需求写 |
+
+小问题也要记：URL 忘加引号；f-string 里双套双引号；输出里的状态码要写 `{r.status_code}` 不能写死。
+
+### 三、反复问过的概念（复习清单）
+
+1. `assert`：把**实际结果**和**按需求写下的预期**对比，不相等就抛 `AssertionError` 并停止。它不是“让结果按预期走”；输入对也不代表服务器一定返回 200。`if` 不成立走另一条分支，`assert` 不成立直接失败。
+2. 回显 / httpbin：httpbin 是镜子，把你发的内容原样放进响应 JSON。看结构用 `print(json.dumps(r.json(), indent=2))`。`r.text` 是原始字符串，`r.json()` 是字典；断言比字典字段，不要比字符串。
+3. `data["json"]["name"]` 为什么多一层：httpbin 把“你提交的内容”和“它自己的回显字段”分开存，避免你提交的 `url`、`headers` 等字段名覆盖真实回显。
+4. 凭证：向服务器证明身份的东西——账号密码、验证码、Token、Cookie、API Key 都是。
+5. `Bearer`：只是一个认证方式前缀，格式必须是 `Bearer `（带一个空格）+ token；少空格或写错前缀（如 `Token`）就 401。
+6. Cookie / Session：Cookie 是登录后服务器发的“临时通行证”；之后每个请求在请求头里带上它；Session 会自动保存并携带，普通 `requests.get` 不会；现在的 API 多用 Token 放 `Authorization` 请求头。
+7. 401 的响应体是空的，不要对它调用 `.json()`。
+
+### 四、进入第 3 周（pytest）要盯住的
+
+1. pytest 失败会给 `E assert 404 == 200` 这种“实际 vs 预期”对比，看到报错先找 `>` 指的那行和 `E` 那行。
+2. 不用再写 `print` 和 runner，函数里只留“请求 + assert”。
+3. 两个习惯继续守：类型和层级先 `print` 看清再断言；断言用响应变量，不写死值。
+4. 继续守住“提示太多就废了”的教训：先自己试 10 分钟再问，带报错和行号来。
