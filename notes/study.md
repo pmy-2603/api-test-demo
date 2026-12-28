@@ -312,3 +312,30 @@ requests.get("https://httpbin.org/basic-auth/pmy/123456", auth=("pmy", "wrong"))
 2. 不用再写 `print` 和 runner，函数里只留“请求 + assert”。
 3. 两个习惯继续守：类型和层级先 `print` 看清再断言；断言用响应变量，不写死值。
 4. 继续守住“提示太多就废了”的教训：先自己试 10 分钟再问，带报错和行号来。
+
+### 五、第 3 周笔记（pytest）
+
+**运行与发现规则**
+
+- 发现规则：文件名 `test_*.py`；函数名 `test_` 开头、且不带普通参数（参数化时由 `parametrize` 提供）。
+- 运行：`py -m pytest 路径 -v`；`-v`（verbose）逐条显示用例名和结果；`-k` 按用例名筛选用例；`-s` 让 `print` 显示（pytest 默认藏 print 输出）。
+- `--collect-only -q` 只列出收集到的用例、不执行，用来确认参数化生成了几条。
+
+**W3D1 重点**
+
+- 请求照需求写：方法、URL 照需求来，别自己换成 `head`；预期状态码/URL 写错可能“错着通过”（TC03 的教训）。
+- `r.headers` 是响应头；`r.json()["headers"]` 是 httpbin 回显的请求头，两者不是一回事。
+- 调试 `print` 用完删掉；函数里只留“请求 + 断言”。
+
+**W3D2 参数化与跳过标记**
+
+- 装饰器：写在 `def` 上一行、以 `@` 开头的语法，不改函数内部代码，只给函数加额外功能或标记；pytest 看到标记就按规则多跑或跳过。
+- `@pytest.mark.parametrize("code", [200, 201, 204, 404, 500])`：一个函数用多组数据各跑一遍，生成多条用例；装饰器里的参数名必须和函数括号里的变量名一致；多个参数写进同一个字符串，如 `"name,score"`，每组数据用元组、整体用列表包好，如 `[('pmy', 88), ('lisi', 60)]`。
+- 参数化之后，一个函数只写一份断言，每组数据各执行一次；不是不用写断言。
+- 数据本来就是 int 时不用再 `int(code)`；作为路径一部分的值用 f-string 拼进 URL，如 `f".../status/{code}"`（漏了 `f`，`{code}` 就是普通文字）。
+- `params` 是 `requests.get(url, params)` 的第二个位置参数，作用是把字典拼成 `?key=value` 查询字符串（requests 自动补 `?`、`&` 并处理编码）；查询字符串放在 `?` 后面、不属于路径，而 `/status/200` 里的 `200` 是路径，只能用 f-string 拼。
+- 查询参数回显全是字符串：传 `1` 回来是 `"1"`，断言要比 `str(page)`；JSON 提交用 `json={...}`，回显在 `r.json()["json"]`，数字仍是 int。
+- 字典冒号左边是键（字符串，必须加引号），右边是变量（不加引号，取变量值）：`{"name": name, "score": score}`。
+- `@pytest.mark.skip(reason="本周不做 DELETE 接口")`：用例保留但跳过，报告显示 SKIPPED，函数体写 `pass` 占位。
+- 用例里不写 `print`；`-k "200 or 404"` 是按生成的用例名（如 `test_tc01_status_code[200]`）筛选，不是按状态码筛选。
+- W3D2 验收：`py -m pytest week03/test_d02.py -v` → 收集 12 条，`11 passed, 1 skipped`。
