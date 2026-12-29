@@ -339,3 +339,15 @@ requests.get("https://httpbin.org/basic-auth/pmy/123456", auth=("pmy", "wrong"))
 - `@pytest.mark.skip(reason="本周不做 DELETE 接口")`：用例保留但跳过，报告显示 SKIPPED，函数体写 `pass` 占位。
 - 用例里不写 `print`；`-k "200 or 404"` 是按生成的用例名（如 `test_tc01_status_code[200]`）筛选，不是按状态码筛选。
 - W3D2 验收：`py -m pytest week03/test_d02.py -v` → 收集 12 条，`11 passed, 1 skipped`。
+
+### 六、W3D3 fixture 前后置 + conftest.py
+
+- fixture：用 `@pytest.fixture` 装饰的函数，给用例做**前置准备 + 后置清理**；用例把 fixture 函数名写成自己的参数，pytest 自动调用并把产出值注入这个参数（不用加括号调用）；参数名必须和 fixture 名完全一致，否则 `fixture 'xxx' not found`。fixture 里别夹带用例的请求/断言（fixture 只负责准备）。
+- fixture 内部的变量（如 `s`）只在该 fixture 函数里有效；用例里拿到的是参数名（如 `logged_session`），写 `s.get(...)` 会 `NameError`。
+- `yield`：把值交给用例并暂停在这行，用例结束（通过或失败）后回到 `yield` 下一行做清理；`return` 没有后置。`yield "ready"` → 调用它的用例参数 `tracked` 就等于 `"ready"`。yield 后面不要再写 `return`。
+- `scope`：`function` 默认，每条用例各执行一次；`module` 每个 `.py` 文件一次；`session` 一次 pytest 命令只创建一次（首次被用到时创建，命令结束做后置；换一条命令就是新 session）。
+- `conftest.py`：放公共 fixture 的约定文件，pytest 自动发现同目录及子目录的 `test_*.py`，用例里**不用 import**；只有用例参数点名它才会执行，所以不影响 d01/d02。
+- `events.append(x)` 是向列表末尾追加；用 `=` 赋值会覆盖之前的记录。
+- 参数化 vs fixture：参数化管“同一逻辑多组数据”，fixture 管“重复的准备 + 清理/共享资源”；两者都是装饰器、都写进用例参数，可以同时用。
+- 坑：`pytest 路径 -v` 报“无法将 pytest 项识别为 cmdlet”是因为漏了 `py -m`，要写 `py -m pytest 路径 -v`。
+- W3D3 验收：`py -m pytest week03/test_d03.py -v` → `5 passed`；可加 `--setup-show` 看 SETUP/TEARDOWN 顺序。

@@ -20,7 +20,10 @@ events = []
 #   后置：调用 s.close() 关闭会话
 @pytest.fixture
 def logged_session():
-    raise NotImplementedError("TODO")
+    s = requests.Session()
+    s.get("https://httpbin.org/cookies/set?name=pmy&value=ok",timeout=10)
+    yield s
+    s.close()
 
 
 # ---------------------------------------------------------------
@@ -30,7 +33,9 @@ def logged_session():
 #   后置：向列表 events 追加字符串 "teardown"
 @pytest.fixture
 def tracked():
-    raise NotImplementedError("TODO")
+    events.append("setup")
+    yield "ready"
+    events.append("teardown")
 
 
 # ---------------------------------------------------------------
@@ -39,7 +44,9 @@ def tracked():
 #   操作：GET {base_url}/get，查询参数 who 为 pmy
 #   预期：状态码 200；回显的查询参数中 who 为 pmy
 def test_tc01_use_base_url(base_url):
-    raise NotImplementedError("TODO")
+    r = requests.get(f"{base_url}/get",params={"who":"pmy"},timeout=10)
+    assert r.status_code == 200
+    assert r.json()['args']['who'] == "pmy"
 
 
 # ---------------------------------------------------------------
@@ -48,7 +55,9 @@ def test_tc01_use_base_url(base_url):
 #   操作：用 logged_session GET {base_url}/cookies
 #   预期：状态码 200；服务器持有的 Cookie 中 name 为 pmy
 def test_tc02_cookie_name(logged_session, base_url):
-    raise NotImplementedError("TODO")
+    r1 = logged_session.get(f"{base_url}/cookies", timeout=10)
+    assert r1.status_code == 200
+    assert r1.json()['cookies']['name'] == "pmy"
 
 
 # ---------------------------------------------------------------
@@ -57,7 +66,9 @@ def test_tc02_cookie_name(logged_session, base_url):
 #   操作：用 logged_session GET {base_url}/cookies
 #   预期：状态码 200；服务器持有的 Cookie 中 value 为 ok
 def test_tc03_cookie_value(logged_session, base_url):
-    raise NotImplementedError("TODO")
+    r1 = logged_session.get(f"{base_url}/cookies", timeout=10)
+    assert r1.status_code == 200
+    assert r1.json()['cookies']['value'] == "ok"
 
 
 # ---------------------------------------------------------------
@@ -65,7 +76,8 @@ def test_tc03_cookie_value(logged_session, base_url):
 #   参数：tracked
 #   预期：tracked 的值是 "ready"；此时 events 等于 ["setup"]（后置还不会执行）
 def test_tc04_setup(tracked):
-    raise NotImplementedError("TODO")
+    assert tracked == "ready"
+    assert events == ["setup"]
 
 
 # ---------------------------------------------------------------
@@ -73,4 +85,4 @@ def test_tc04_setup(tracked):
 #   参数：无
 #   预期：此时 events 等于 ["setup", "teardown"]（上一条用完 tracked 后，后置确实执行了）
 def test_tc05_teardown():
-    raise NotImplementedError("TODO")
+    assert events == ["setup", "teardown"]

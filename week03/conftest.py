@@ -9,6 +9,6 @@
 
 import pytest
 
-
+@pytest.fixture(scope="session")
 def base_url():
-    raise NotImplementedError("TODO")
+    return "https://httpbin.org"
