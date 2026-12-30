@@ -388,3 +388,14 @@ requests.get("https://httpbin.org/basic-auth/pmy/123456", auth=("pmy", "wrong"))
 - 列名拼写：`exam_date`（date）不是 `exam_data`；`AVG` 与 `ROUND` 写法 `round(avg(score), 1)`。
 - 多列排序：`order by count(*) desc, city` —— 先按人数降序，人数相同再按城市升序。
 - `py week04/d02.py` 看结果、`py week04/check_d02.py` 验收；W4D2 验收：`10/10 全 PASS`。
+
+### W4D3 多表查询 JOIN
+
+- 数据分表存（`scores` 只有 `student_id` 没有姓名），`JOIN ... ON` 按 `students.id = scores.student_id` 把两表拼成一行；表起别名 `students s JOIN scores sc`，两个表都有的列（`id`）必须带前缀 `s.id`，否则报 `ambiguous column name: id`。缺 `ON` 会出笛卡尔积。
+- `JOIN`（内连接）= 两边能配上的才留；`LEFT JOIN` = 左表全留、右表没有的补 `NULL`（Python 读出来是 `None`）。
+- 找“没有奖学金的学生”必须 `LEFT JOIN ... WHERE sc.level IS NULL`；用 `JOIN` 会把没配上的行先丢掉，结果是空的。NULL 判断用 `IS NULL`，不能写 `= NULL`。
+- `GROUP BY` 规则：把 `SELECT` 里**没套聚合函数的普通列**抄进 `GROUP BY`，再带上唯一键（`s.id`）防重名被合成一组：`select s.name, sum(sc.score) ... group by s.id, s.name`。漏写 `GROUP BY` 时 `SUM` 会把整表加成一个值只返回 1 行。
+- 没有聚合函数就不要写 `GROUP BY`（q4 一开始的 `group by s.name, sc.subject` 多余，严格 SQL 还会报错）。
+- `WHERE` 不能对聚合结果筛选（`where sum(...) > 250` 报 `misuse of aggregate`），要写在 `GROUP BY` 之后的 `HAVING sum(sc.score) > 250`。
+- `ORDER BY` 可以按没出现在 `SELECT` 里的列排（如 `order by s.id`）。
+- W4D3 验收：`py week04/check_d03.py` → `10/10 全 PASS`。
