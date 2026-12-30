@@ -362,3 +362,17 @@ requests.get("https://httpbin.org/basic-auth/pmy/123456", auth=("pmy", "wrong"))
 - `-m` vs `-k`：`-k` 按用例名/参数名片段筛，临时调试用，重命名会失效、`tc01` 这种会误中别的文件；`-m` 按声明过的用途标签筛，语义稳定、一条用例可以有多个标签，适合写进 CI 长期用。
 - marker 与 skip 的区别：skip 是不跑（报告显示 SKIPPED），marker 是照跑、只是可被筛出来。
 - W3D4 验收：全量 `22 passed, 1 skipped`；`-m smoke` → `4 passed, 19 deselected`；`-m "not smoke"` → `18 passed, 1 skipped, 4 deselected`。
+
+## 八、第 4 周：SQL（W4D1 单表查询）
+
+- 测试学 SQL 的三个用途：验数据（接口报 200 后查库是否真写入）、造/清数据、定位是接口错还是库里的数据本来就错。
+- 练习库 `week04/school.db`（SQLite），`students`(id, name, gender, class_name, age, city) 12 行、`scores`(student_id, subject, score, exam_date) 36 行；Python 自带 `sqlite3`，`run(sql)` 用 `conn.execute(sql).fetchall()` 拿结果。
+- 查询骨架：`SELECT 列 FROM 表 WHERE 条件 ORDER BY 列 方向 LIMIT 条数`；执行顺序 FROM → WHERE → SELECT → ORDER BY → LIMIT。
+- `FROM` 后面写**表名** `students`，不是文件名 `school.db`、更不是 Python 变量 `DB`（写错报 `no such table`）。
+- 字符串用单引号 `'一班'`，数字不加引号；相等是 `=` 不是 `==`；`!=` / `<>` 都可以。
+- `AND` 两边都要是完整条件：`where class_name != '一班' and '二班'` 里右边只是个字符串字面量，SQLite 当布尔用转成 0（假），结果永远空 `[]`；应写 `class_name not in ('一班', '二班')` 或两边都写全。
+- `BETWEEN 19 AND 20` 含 19 和 20 两端；`IN (...)` 在集合里；`LIKE '%三'` 才是模糊匹配（`%` 任意多个字符，`_` 一个字符），`IS` 用于 `IS NULL`/等值，不是模糊匹配。
+- 排序：`ORDER BY age DESC, id ASC`——先按 age 降序，age 相同再按 id 升序；`LIMIT 3` 在整个排序结果上截前 3 条，通常放最后。
+- 两个脚本分工：`py week04/d01.py` 看每条查询返回了什么；`py week04/check_d01.py` 判对错（PASS/TODO/FAIL + 期望结果对比）。
+- `.db` 是二进制文件，别在 PyCharm 里当文本打开后保存（会写坏，重跑 `py week04/setup_db.py` 恢复）。
+- W4D1 验收：`py week04/check_d01.py` → `10/10 全 PASS`。
