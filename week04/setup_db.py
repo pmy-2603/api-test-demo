@@ -91,6 +91,19 @@ def main():
         )
         """
     )
+    cur.execute(
+        """
+        CREATE TABLE scholarships (
+            student_id INTEGER,
+            level TEXT,
+            amount INTEGER
+        )
+        """
+    )
+    cur.executemany(
+        "INSERT INTO scholarships VALUES (?, ?, ?)",
+        [(1, "一等", 3000), (4, "二等", 2000), (7, "一等", 3000)],
+    )
     cur.executemany("INSERT INTO students VALUES (?, ?, ?, ?, ?, ?)", STUDENTS)
     score_rows = []
     for line in SCORES_TEXT.strip().splitlines():
