@@ -376,3 +376,15 @@ requests.get("https://httpbin.org/basic-auth/pmy/123456", auth=("pmy", "wrong"))
 - 两个脚本分工：`py week04/d01.py` 看每条查询返回了什么；`py week04/check_d01.py` 判对错（PASS/TODO/FAIL + 期望结果对比）。
 - `.db` 是二进制文件，别在 PyCharm 里当文本打开后保存（会写坏，重跑 `py week04/setup_db.py` 恢复）。
 - W4D1 验收：`py week04/check_d01.py` → `10/10 全 PASS`。
+
+### W4D2 聚合函数 + GROUP BY / HAVING
+
+- 聚合函数：`COUNT(*)` 数行数、`SUM(列)` 求和、`AVG(列)` 平均值（返回小数，常配 `ROUND(AVG(score), 1)`）、`MAX(列)`、`MIN(列)`；它们把一堆行压成一个值。
+- `GROUP BY 列`：按这列分组，每组输出一行；`SELECT` 里只放分组列和聚合函数；**SELECT 里同时有普通列和聚合函数时就必须 GROUP BY**，否则整表压成一行（如 `student_id, SUM(score)` 不写 `group by student_id` 只返回 1 行）。
+- `WHERE` 在分组前筛**行**（条件里不能放聚合函数，写了会报 `misuse of aggregate`）；`HAVING` 在分组后筛**组**（条件通常是聚合结果，如 `HAVING AVG(score) > 85`）。
+- 执行顺序：FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT。
+- `count(*)` / `count(列)` / `count(distinct 列)`：数条数人数用 `count(*)`；`count(列)` 只数该列非 NULL 的个数；`count(distinct 列)` 去重计数。别因为列里恰好没 NULL 就用 `count(列)` 代替 `count(*)`。
+- 不等号看清需求：`>= 85` 和 `> 85` 结果不同（1、2 号平均分正好 85.0，`>=` 会多选两行）。
+- 列名拼写：`exam_date`（date）不是 `exam_data`；`AVG` 与 `ROUND` 写法 `round(avg(score), 1)`。
+- 多列排序：`order by count(*) desc, city` —— 先按人数降序，人数相同再按城市升序。
+- `py week04/d02.py` 看结果、`py week04/check_d02.py` 验收；W4D2 验收：`10/10 全 PASS`。
