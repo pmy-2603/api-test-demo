@@ -43,6 +43,7 @@ def tracked():
 #   参数：base_url
 #   操作：GET {base_url}/get，查询参数 who 为 pmy
 #   预期：状态码 200；回显的查询参数中 who 为 pmy
+@pytest.mark.smoke
 def test_tc01_use_base_url(base_url):
     r = requests.get(f"{base_url}/get",params={"who":"pmy"},timeout=10)
     assert r.status_code == 200
@@ -54,6 +55,7 @@ def test_tc01_use_base_url(base_url):
 #   参数：logged_session、base_url
 #   操作：用 logged_session GET {base_url}/cookies
 #   预期：状态码 200；服务器持有的 Cookie 中 name 为 pmy
+@pytest.mark.smoke
 def test_tc02_cookie_name(logged_session, base_url):
     r1 = logged_session.get(f"{base_url}/cookies", timeout=10)
     assert r1.status_code == 200

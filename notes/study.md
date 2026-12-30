@@ -351,3 +351,14 @@ requests.get("https://httpbin.org/basic-auth/pmy/123456", auth=("pmy", "wrong"))
 - 参数化 vs fixture：参数化管“同一逻辑多组数据”，fixture 管“重复的准备 + 清理/共享资源”；两者都是装饰器、都写进用例参数，可以同时用。
 - 坑：`pytest 路径 -v` 报“无法将 pytest 项识别为 cmdlet”是因为漏了 `py -m`，要写 `py -m pytest 路径 -v`。
 - W3D3 验收：`py -m pytest week03/test_d03.py -v` → `5 passed`；可加 `--setup-show` 看 SETUP/TEARDOWN 顺序。
+
+### 七、W3D4 自定义标记 + pytest.ini
+
+- 标记（marker）是给用例贴的**分类标签**，不是变量；标签不改变用例行为，所有用例仍然存在、照常能跑，`-m` 只是在跑的时候挑一部分。
+- 冒烟 smoke：核心链路几条，改完代码先跑；回归 regression：全量用例（通常是没贴标签的默认部分），发版前跑；慢用例 slow：耗时长，平时不跑、发版前再跑。今天只实际用了 smoke，regression/slow 是同一套用法，不是已经标好的“全局标记”。
+- 写法：`@pytest.mark.smoke`（不传参数时不加括号）；`@pytest.mark.skip(reason="...")`、`@pytest.mark.parametrize("x", [...])` 因为要传参数才必须带括号。
+- 自定义标记要先在项目根目录的 `pytest.ini` 里注册：`[pytest]` 下 `markers =` 每行一个 `名字: 说明`；不注册会警告 `Unknown pytest.mark.smoke`，加 `--strict-markers` 会直接报错（防止拼错标签名字）。`pytest.ini` 对下面的子目录全部生效，不用 import。
+- 运行：`-m smoke` 只跑带 smoke 的；`-m "not smoke"` 跑其余的；`-m "smoke or slow"` 组合；参数里的 `not` / `or` 加引号。
+- `-m` vs `-k`：`-k` 按用例名/参数名片段筛，临时调试用，重命名会失效、`tc01` 这种会误中别的文件；`-m` 按声明过的用途标签筛，语义稳定、一条用例可以有多个标签，适合写进 CI 长期用。
+- marker 与 skip 的区别：skip 是不跑（报告显示 SKIPPED），marker 是照跑、只是可被筛出来。
+- W3D4 验收：全量 `22 passed, 1 skipped`；`-m smoke` → `4 passed, 19 deselected`；`-m "not smoke"` → `18 passed, 1 skipped, 4 deselected`。

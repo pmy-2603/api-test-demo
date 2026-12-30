@@ -13,11 +13,13 @@
 #   把 TC03 的 404 故意改成 200 跑一次，观察 FAILED 和 E assert 那几行，然后改回 404。
 
 import requests
+import pytest
 
 
 # TC01 查询参数与自定义请求头
 #   操作：GET https://httpbin.org/get；查询参数 name 为 pmy、page 为 2；再带一个自定义请求头 X-Test，值为 pmy
 #   预期：状态码 200；回显中收到的查询参数与发送的一致；回显的请求头里有 X-Test 且值正确
+@pytest.mark.smoke
 def test_tc01_get_ok():
     r = requests.get("https://httpbin.org/get",params={"name": "pmy", "page": 2},headers={"X-Test": "pmy"},timeout=10)
     assert r.status_code == 200
@@ -30,6 +32,7 @@ def test_tc01_get_ok():
 # TC02 JSON 提交
 #   操作：POST https://httpbin.org/post，提交 JSON 内容：name 为 pmy，score 为 88
 #   预期：状态码 200；回显中提交的内容与发送的一致；回显的请求头表明请求内容是 JSON 类型
+@pytest.mark.smoke
 def test_tc02_post_json():
     r2 = requests.post("https://httpbin.org/post",json={"name": "pmy", "score": 88},timeout=10)
     assert r2.status_code == 200
