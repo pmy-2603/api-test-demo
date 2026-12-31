@@ -19,7 +19,7 @@ DB = Path(__file__).with_name("school.db")
 
 QUERIES = {
     "q1": "select s.name,sum(sc.score) from students s join scores sc on s.id = sc.student_id group by s.id,s.name order by sum(sc.score) desc,s.id",  # 每个学生的姓名和总分，显示 name、总分；按总分从高到低，总分相同按学号升序
-    "q2": "select s.name,sc.score from students s join scores sc on s.id = sc.student_id where sc.subject = '语文' group by s.id,s.name order by sc.score desc,s.id",  # 每个学生的姓名和语文成绩，显示 name、score；按分数从高到低，分数相同按学号升序
+    "q2": "select s.name,sc.score from students s join scores sc on s.id = sc.student_id where sc.subject = '语文' order by sc.score desc,s.id",  # 每个学生的姓名和语文成绩，显示 name、score；按分数从高到低，分数相同按学号升序
     "q3": "select s.class_name,round(avg(sc.score),1) from students s join scores sc on s.id = sc.student_id where sc.subject = '英语' group by s.class_name order by avg(sc.score) desc ",  # 每个班的英语平均分（保留 1 位小数），显示 class_name、平均分；按平均分从高到低
     "q4": "select s.name,sc.subject,sc.score from students s join scores sc on s.id = sc.student_id where s.city = '大连' order by s.id,sc.subject ",  # 大连学生的姓名和所学科目成绩，显示 name、subject、score；按学号升序，学号相同按科目名升序
     "q5": "select s.name,sum(sc.score),round(avg(sc.score),1) from students s join scores sc on s.id = sc.student_id group by s.id,s.name order by avg(sc.score) desc,s.id",  # 每个学生的姓名、总分、平均分（保留 1 位小数），显示 name、总分、平均分；按平均分从高到低，平均分相同按学号升序
