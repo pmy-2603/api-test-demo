@@ -23,16 +23,18 @@ from pathlib import Path
 DB = Path(__file__).with_name("school.db")
 
 TASKS = {
-    "t1": "",  # 新增一名学生：id=13，姓名“测试员”，男，三班，22 岁，城市大连（6 列都写）
-    "t2": "",  # 给 13 号新生补上三门成绩：语文 90、数学 85、英语 80；不写 exam_date，用默认值
-    "t3": "",  # 新增一名学生，只给 id=14、姓名“临时生”，其余列不填（应为 NULL）
-    "t4": "",  # 把 13 号学生“测试员”的年龄改成 23、城市改成沈阳
-    "t5": "",  # 三班所有学生的年龄都加 1 岁
-    "t6": "",  # 所有英语成绩各加 5 分
-    "t7": "",  # 删除分数低于 60 的成绩记录
-    "t8": "",  # 删除学号为 10 和 12 的所有成绩记录
-    "t9": "",  # 删除 12 号学生，并且把她的成绩一起删掉（两条 DELETE，注意先后）
-    "t10": "",  # 用事务试一次：开始事务 → 插入 id=99、姓名“回滚测试”的学生 → 回滚，最后不能多出这个人
+    "t1": "insert into students values (13,'测试员','男','三班',22,'大连')",  # 新增一名学生：id=13，姓名“测试员”，男，三班，22 岁，城市大连（6 列都写）
+    "t2": "insert into scores(student_id,subject,score) values (13,'语文',90),(13,'数学',85),(13,'英语',80)",  # 给 13 号新生补上三门成绩：语文 90、数学 85、英语 80；不写 exam_date，用默认值
+    "t3": "insert into students(id,name) values(14,'临时生')",  # 新增一名学生，只给 id=14、姓名“临时生”，其余列不填（应为 NULL）
+    "t4": "update students set age = 23,city = '沈阳' where id = 13",  # 把 13 号学生“测试员”的年龄改成 23、城市改成沈阳
+    "t5": "update students set age = age+1 where class_name = '三班'",  # 三班所有学生的年龄都加 1 岁
+    "t6": "update scores set score = score+5 where subject = '英语'",  # 所有英语成绩各加 5 分
+    "t7": "delete from scores where score < 60",  # 删除分数低于 60 的成绩记录
+    "t8": "delete from scores where student_id in (10,12)",  # 删除学号为 10 和 12 的所有成绩记录
+    "t9": "delete from scores where student_id = 12; delete from students where id = 12",  # 删除 12 号学生，并且把她的成绩一起删掉（两条 DELETE，注意先后）
+    "t10": "begin;"
+           "insert into students(id,name) values (99,'回滚测试');"
+           "rollback;",  # 用事务试一次：开始事务 → 插入 id=99、姓名“回滚测试”的学生 → 回滚，最后不能多出这个人
 }
 
 

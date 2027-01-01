@@ -399,3 +399,13 @@ requests.get("https://httpbin.org/basic-auth/pmy/123456", auth=("pmy", "wrong"))
 - `WHERE` 不能对聚合结果筛选（`where sum(...) > 250` 报 `misuse of aggregate`），要写在 `GROUP BY` 之后的 `HAVING sum(sc.score) > 250`。
 - `ORDER BY` 可以按没出现在 `SELECT` 里的列排（如 `order by s.id`）。
 - W4D3 验收：`py week04/check_d03.py` → `10/10 全 PASS`。
+### W4D4 增删改（INSERT / UPDATE / DELETE）+ 事务
+
+- `INSERT INTO students VALUES (...)` 写全列按建表顺序；更推荐写列名 `INSERT INTO scores (student_id, subject, score) VALUES (...)`，没写的列用默认值（`exam_date` 默认 `'2026-12-20'`）或 NULL（t3）。多行插入：VALUES 后多个元组用逗号隔开。`scores.id` 是 AUTOINCREMENT，**不要自己写**。
+- 字符串用单引号；数字列写数字，不加引号也不带单位——t1 一开始把年龄写成 `'22 岁'`，表里存成字符串，和期望的整数 22 对不上。
+- `UPDATE 表 SET 列=值, 列2=值2 WHERE ...`：改多列用逗号；右边可写表达式（`age = age + 1`、`score = score + 5`）。
+- `DELETE FROM 表 WHERE ...`：**一次只能删一张表**；删有主从关系的数据（students 父表 / scores 子表）要写两条，用分号隔开：先删 `scores WHERE student_id = 12`，再删 `students WHERE id = 12`。有外键约束时先删父表会被拒绝；我们的库没开外键，顺序反了不报错但逻辑错。
+- UPDATE / DELETE 漏写 WHERE = 改/删全表；写之前先 `SELECT COUNT(*) ... WHERE 同条件` 确认命中行数。
+- 事务：`BEGIN;` 开始 → 中间写语句 → `COMMIT;` 保存 或 `ROLLBACK;` 全部撤销。t10 插入 99 号后 ROLLBACK，数据库里不能多出这个人。测试里可以用它“造数据→跑用例→回滚清理”。
+- Python 里 sqlite3 执行增删改后要 `conn.commit()` 才真正保存（d04.py / check_d04.py 已在副本上处理并 commit）。
+- `py week04/d04.py` 只看行数和最后两名学生；`py week04/check_d04.py` 才是判对错（每题在全新副本上单独执行，互不影响）。W4D4 验收：`10/10 全 PASS`。
