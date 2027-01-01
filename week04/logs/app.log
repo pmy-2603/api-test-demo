@@ -1,0 +1,30 @@
+2026-12-31 09:00:01 INFO  [startup] service started on port 8080
+2026-12-31 09:00:02 INFO  [db] connected to mysql
+2026-12-31 09:01:15 INFO  [http] GET /api/students status=200 cost=12ms
+2026-12-31 09:01:16 INFO  [http] GET /api/scores status=200 cost=8ms
+2026-12-31 09:02:03 WARN  [http] GET /api/students status=404 cost=3ms
+2026-12-31 09:02:10 INFO  [http] POST /api/login status=200 cost=35ms
+2026-12-31 09:03:22 ERROR [http] POST /api/login status=500 cost=1204ms
+2026-12-31 09:03:22 ERROR [handler] NullPointerException at LoginHandler.java:42
+2026-12-31 09:04:05 INFO  [http] GET /api/courses status=200 cost=15ms
+2026-12-31 09:04:40 WARN  [http] GET /api/students/999 status=404 cost=4ms
+2026-12-31 09:05:12 INFO  [http] POST /api/students status=201 cost=21ms
+2026-12-31 09:05:30 INFO  [http] GET /api/scores status=200 cost=9ms
+2026-12-31 09:06:18 ERROR [http] GET /api/courses status=500 cost=3001ms
+2026-12-31 09:06:19 ERROR [handler] Timeout waiting for db connection
+2026-12-31 09:07:00 INFO  [http] GET /api/health status=200 cost=2ms
+2026-12-31 09:07:45 WARN  [handler] slow request detected: GET /api/scores cost=1520ms
+2026-12-31 09:08:03 INFO  [http] PUT /api/students/3 status=200 cost=18ms
+2026-12-31 09:08:04 INFO  [db] update students set name='wangwu' where id=3
+2026-12-31 09:09:11 ERROR [http] POST /api/scores status=500 cost=985ms
+2026-12-31 09:09:12 ERROR [handler] Timeout waiting for db connection
+2026-12-31 09:10:00 INFO  [http] DELETE /api/scores/18 status=204 cost=7ms
+2026-12-31 09:10:20 WARN  [auth] token expired for user=2
+2026-12-31 09:11:02 INFO  [http] GET /api/students status=200 cost=11ms
+2026-12-31 09:11:33 WARN  [http] GET /api/courses status=404 cost=5ms
+2026-12-31 09:12:00 INFO  [http] GET /api/health status=200 cost=1ms
+2026-12-31 09:12:44 ERROR [http] PUT /api/scores/20 status=500 cost=2100ms
+2026-12-31 09:12:45 ERROR [handler] deadlock detected in scores table
+2026-12-31 09:13:00 INFO  [http] GET /api/scores status=200 cost=10ms
+2026-12-31 09:13:30 INFO  [startup] shutdown complete
+2026-12-31 09:13:31 INFO  [startup] service stopped

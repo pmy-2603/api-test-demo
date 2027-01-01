@@ -1,0 +1,6 @@
+2026-12-31 09:01:15 GET /api/students 200 12ms
+2026-12-31 09:01:16 GET /api/scores 200 8ms
+2026-12-31 09:02:03 GET /api/students 404 3ms
+2026-12-31 09:02:10 POST /api/login 200 35ms
+2026-12-31 09:03:22 POST /api/login 500 1204ms
+2026-12-31 09:04:05 GET /api/courses 200 15ms
