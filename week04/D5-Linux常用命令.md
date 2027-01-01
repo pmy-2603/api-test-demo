@@ -115,3 +115,18 @@ netstat -ano | findstr :8080
 py week04/d05.py          # 看每条命令输出对不对
 py week04/check_d05.py    # 目标 10/10 全 PASS
 ```
+
+## 9. 视频（可选）
+
+黑马程序员新版 Linux（BV1n84y1i7td）与今天的知识点完全对得上，只看这几集：
+
+| 集数 | 标题 | 对应内容 | 链接 |
+|---|---|---|---|
+| P21 | 第二章-11-grep-wc-管道符 | c5–c10（重点） | https://www.bilibili.com/video/BV1n84y1i7td?p=21 |
+| P22 | 第二章-12-echo-tail-重定向符 | c2、c3、c8（重点） | https://www.bilibili.com/video/BV1n84y1i7td?p=22 |
+| P13 | 第二章-03-ls命令入门 | c1 | https://www.bilibili.com/video/BV1n84y1i7td?p=13 |
+| P15 | 第二章-05-cd-pwd命令 | 进入目录 | https://www.bilibili.com/video/BV1n84y1i7td?p=15 |
+| P18 | 第二章-08-touch-cat-more-命令 | 查看文件 | https://www.bilibili.com/video/BV1n84y1i7td?p=18 |
+
+优先看 **P21、P22**（约 34 分钟），P13/P15/P18 不熟再看；P1–P10 是系统介绍、虚拟机安装，**跳过**。
+另一套备选：【GeekHour】30分钟Linux入门教程 BV1cq421w72c（单个视频 36 分钟，讲得快，含虚拟机安装和 vi，可跳到常用命令部分看）。
