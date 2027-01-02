@@ -19,16 +19,16 @@ from pathlib import Path
 LOGS = Path(__file__).with_name("logs")
 
 COMMANDS = {
-    "c1": "",  # 列出当前目录（logs）下有哪些文件
-    "c2": "",  # 查看 app.log 的前 5 行
-    "c3": "",  # 查看 app.log 的最后 3 行
-    "c4": "",  # 统计 app.log 一共有多少行
-    "c5": "",  # 查出 app.log 里所有包含 ERROR 的行
-    "c6": "",  # 统计 app.log 里包含 ERROR 的行数
-    "c7": "",  # 查出包含 ERROR 的行，并在每行前面显示行号
-    "c8": "",  # 不区分大小写，查出包含 timeout 的行
-    "c9": "",  # 查出 app.log 里所有“不包含 INFO”的行
-    "c10": "",  # 统计 app.log 里包含 status=500 的行数（用管道配合 wc）
+    "c1": "ls",  # 列出当前目录（logs）下有哪些文件
+    "c2": "head -5 app.log",  # 查看 app.log 的前 5 行
+    "c3": "tail -3 app.log",  # 查看 app.log 的最后 3 行
+    "c4": "wc -l app.log",  # 统计 app.log 一共有多少行
+    "c5": "grep 'ERROR' app.log ",  # 查出 app.log 里所有包含 ERROR 的行
+    "c6": "grep -c 'ERROR' app.log",  # 统计 app.log 里包含 ERROR 的行数
+    "c7": "grep -n 'ERROR' app.log",  # 查出包含 ERROR 的行，并在每行前面显示行号
+    "c8": "grep -i 'timeout' app.log",  # 不区分大小写，查出包含 timeout 的行
+    "c9": "grep -v 'INFO' app.log",  # 查出 app.log 里所有“不包含 INFO”的行
+    "c10": "grep 'status=500' app.log|wc -l",  # 统计 app.log 里包含 status=500 的行数（用管道配合 wc）
 }
 
 
@@ -60,6 +60,7 @@ def run_command(command):
     proc = subprocess.run(
         [bash, "-c", command],
         cwd=LOGS,
+        stdin=subprocess.DEVNULL,
         capture_output=True,
         text=True,
         encoding="utf-8",

@@ -409,3 +409,14 @@ requests.get("https://httpbin.org/basic-auth/pmy/123456", auth=("pmy", "wrong"))
 - 事务：`BEGIN;` 开始 → 中间写语句 → `COMMIT;` 保存 或 `ROLLBACK;` 全部撤销。t10 插入 99 号后 ROLLBACK，数据库里不能多出这个人。测试里可以用它“造数据→跑用例→回滚清理”。
 - Python 里 sqlite3 执行增删改后要 `conn.commit()` 才真正保存（d04.py / check_d04.py 已在副本上处理并 commit）。
 - `py week04/d04.py` 只看行数和最后两名学生；`py week04/check_d04.py` 才是判对错（每题在全新副本上单独执行，互不影响）。W4D4 验收：`10/10 全 PASS`。
+
+### W4D5 Linux 常用命令 + 看日志
+
+- 目录/看文件：`ls`、`ls -l`、`cd`、`pwd`、`cat`、`head -n 5 文件`（可写 `head -5`）、`tail -n 3 文件`、`tail -f 文件`（实时跟踪，Ctrl+C 退出）、`wc -l 文件`（行数）。
+- `grep`：`grep 'ERROR' app.log` 筛内容；`-n` 行号、`-c` 只数行数、`-i` 忽略大小写、`-v` 反选。**区分大小写时别乱加 `-i`**（会把 `error_log`、`/api/info` 之类误选进来），级别 ERROR/INFO 本来就是大写。
+- Python 字符串里嵌引号：外层双引号、内层用单引号（`"grep 'ERROR' app.log"`），反之亦然，或关键词没空格时省引号；同一对引号嵌套会截断字符串报语法错。
+- 管道 `|`：`grep 'status=500' app.log | wc -l`。**grep 后面必须带文件名**，漏写会从标准输入等数据——终端里看起来“卡死”，按 Ctrl+C 退出；脚本里会卡到超时。已给 d05.py 的 run_command 加 `stdin=subprocess.DEVNULL`，缺文件名时立即得 0 而不是挂起。
+- 查进程/端口（了解）：Linux `ps -ef | grep java`、`netstat -tunlp | grep 8080`、`kill -9 PID`；PowerShell 对应 `Get-Process`、`Get-NetTCPConnection -LocalPort 8080`、`Stop-Process -Id PID -Force`，或 `tasklist | findstr`、`netstat -ano | Select-String ":8080"`；Git Bash 里 `ps -ef` 只列 MSYS 自己的进程，看 Windows 全部进程用 `ps -W`，`netstat -tunlp` 不被 Windows netstat 认，且 `kill -9` 杀不了 Windows PID（用 `taskkill //PID x //F`）。
+- 日志样例（week04/logs）：`app.log` 30 行（时间/级别/模块/请求/状态码/耗时，ERROR 6 条、WARN 5 条、其余 INFO）；`access.log` 6 行（更简的访问记录）；`error.log` 13 行 = `grep -E "ERROR|WARN" app.log` 的结果。
+- 查 bug 流程：`grep -n 'ERROR'` 找位置 → `grep -c` 看数量 → 看同一时间的上下文行（异常类型、URL、状态码）→ 写进 bug 报告。
+- W4D5 验收：`py week04/check_d05.py` → `10/10 全 PASS`。
