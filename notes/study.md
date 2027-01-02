@@ -412,7 +412,8 @@ requests.get("https://httpbin.org/basic-auth/pmy/123456", auth=("pmy", "wrong"))
 
 ### W4D5 Linux 常用命令 + 看日志
 
-- 目录/看文件：`ls`、`ls -l`、`cd`、`pwd`、`cat`、`head -n 5 文件`（可写 `head -5`）、`tail -n 3 文件`、`tail -f 文件`（实时跟踪，Ctrl+C 退出）、`wc -l 文件`（行数）。
+- 目录/看文件：`ls`、`ls -l`、`cd`、`pwd`、`cat`、`head -n 5 文件`（可写 `head -5`）、`tail -n 3 文件`、`tail -f 文件`（实时跟踪，Ctrl+C 退出）。
+- `wc` 统计：`wc -l 文件` 行数（lines）、`wc -w 文件` 单词数（words，按空白分隔数）、`wc -c 文件` 字节数（bytes）、`wc -m 文件` 字符数（chars）；不加参数 `wc 文件` 一次显示“行数 词数 字节数”。app.log 实测：`wc -l` 30、`wc -w` 242、`wc -c` 2094（纯英文日志所以 `-c` 和 `-m` 都是 2094）；中文内容两者不同：`echo '中文 测试'` 是 4 个汉字+空格+换行，`wc -c` 14 字节（UTF-8 汉字 3 字节），`wc -m` 6 字符。**看日志、数行数用 `-l`，数内容大小用 `-c`，几乎不用 `-w`（中文按空格分词没意义）。**
 - `grep`：`grep 'ERROR' app.log` 筛内容；`-n` 行号、`-c` 只数行数、`-i` 忽略大小写、`-v` 反选。**区分大小写时别乱加 `-i`**（会把 `error_log`、`/api/info` 之类误选进来），级别 ERROR/INFO 本来就是大写。
 - Python 字符串里嵌引号：外层双引号、内层用单引号（`"grep 'ERROR' app.log"`），反之亦然，或关键词没空格时省引号；同一对引号嵌套会截断字符串报语法错。
 - 管道 `|`：`grep 'status=500' app.log | wc -l`。**grep 后面必须带文件名**，漏写会从标准输入等数据——终端里看起来“卡死”，按 Ctrl+C 退出；脚本里会卡到超时。已给 d05.py 的 run_command 加 `stdin=subprocess.DEVNULL`，缺文件名时立即得 0 而不是挂起。
